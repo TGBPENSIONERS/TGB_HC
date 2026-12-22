@@ -366,7 +366,6 @@
 
         allRecords = [];
 
-        // CATEGORY DROPDOWN: All categories, without All Sheets.
         sheetFilterEl.innerHTML = "";
 
         workbook.SheetNames.forEach(sheetName => {
@@ -412,10 +411,12 @@
         });
 
         statusEl.className =
-          "bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-4 text-sm text-emerald-800 shadow-sm";
+          "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
 
         statusEl.innerHTML =
-          `Loaded <strong>${allRecords.length}</strong> records across <strong>${workbook.SheetNames.length}</strong> sheets and <strong>${pdfFiles.length}</strong> PDF filenames.`;
+          `<div style="font-size:22px; font-weight:800; color:#991b1b; text-align:center;">
+            Telangana Grameena Bank Pensioners Association
+          </div>`;
 
         renderResults();
 
@@ -436,24 +437,24 @@
     function renderResults() {
 
       const idQuery = normalizeID(idSearchEl.value);
-      const selectedSheet = sheetFilterEl.value;
 
       if (!idQuery) {
 
         resultsEl.innerHTML =
-          `<div class="text-center text-slate-500 text-sm py-8 bg-white rounded-2xl border border-dashed border-slate-300">
-          Enter an ID No above to find health cards.
+          `<div class="text-center text-blue-900 text-[17px] font-extrabold py-8 px-4 bg-blue-100 rounded-2xl border-2 border-blue-300 shadow-md"
+            style="animation: gmisAttention 1.5s ease-in-out infinite;">
+            Enter an ID No above to find health card
           </div>`;
 
         return;
       }
 
-      // First search across ALL categories using ID No.
+      // Search across all categories.
       const allMatches = allRecords.filter(rec =>
         normalizeID(rec.empNo) === idQuery
       );
 
-      // Automatically select the matching category.
+      // Automatically select matching category.
       if (allMatches.length > 0) {
 
         const matchingCategory = allMatches[0].sheet;
@@ -463,7 +464,7 @@
         }
       }
 
-      // Display records belonging to the selected category.
+      // Display records from selected category.
       const matches = allRecords.filter(rec => {
 
         if (rec.sheet !== sheetFilterEl.value) {
@@ -595,6 +596,7 @@
 
           .join("");
 
+        // Family Pensioner additional fields.
         let familyPensionerHtml = "";
 
         if (isFamilyPensionerSheet(rec.sheet)) {
@@ -709,7 +711,6 @@
 
       idSearchEl.value = "";
 
-      // Select the first available category.
       sheetFilterEl.selectedIndex = 0;
 
       renderResults();
