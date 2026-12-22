@@ -97,6 +97,7 @@
 
         <select id="sheetFilter"
           class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600">
+          <option value="" selected disabled>Category</option>
         </select>
       </div>
 
@@ -404,7 +405,9 @@
 
         allRecords = [];
 
-        sheetFilterEl.innerHTML = "";
+        // Keep Category as the first dropdown option.
+        sheetFilterEl.innerHTML =
+          `<option value="" selected disabled>Category</option>`;
 
         workbook.SheetNames.forEach(sheetName => {
 
@@ -448,7 +451,6 @@
           });
         });
 
-        // Association logo and name.
         statusEl.className =
           "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
 
@@ -471,6 +473,9 @@
           </div>
 
         `;
+
+        // Keep Category selected when application opens.
+        sheetFilterEl.value = "";
 
         renderResults();
 
@@ -600,7 +605,6 @@
 
             if (nk.includes("name")) return false;
 
-            // Remove ID No field and value.
             if (
               [
                 "idno",
@@ -765,7 +769,8 @@
 
       idSearchEl.value = "";
 
-      sheetFilterEl.selectedIndex = 0;
+      // Reset dropdown to Category.
+      sheetFilterEl.value = "";
 
       renderResults();
 
