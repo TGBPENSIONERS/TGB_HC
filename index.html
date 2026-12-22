@@ -51,48 +51,43 @@
   <div class="max-w-xl mx-auto p-4 sm:p-6">
 
     <!-- Application Header -->
-    <header class="bg-blue-900 rounded-2xl p-4 shadow-md mb-5">
+    <header class="bg-blue-900 text-white rounded-2xl p-5 shadow-md mb-5 text-center">
 
-      <div class="flex items-center gap-3 bg-white rounded-xl p-3">
-
-        <!-- Association Logo -->
-        <div class="shrink-0">
-          <img
-            src="logo.jpg"
-            alt="Telangana Grameena Bank Pensioners Association Logo"
-            class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-lg"
-            onerror="this.style.display='none';"
-          />
-        </div>
-
-        <!-- Association Name -->
-        <div class="flex-1 min-w-0">
-          <div class="association-name">
-            Telangana Grameena Bank
-            <br>
-            Pensioners Association
-          </div>
-        </div>
-
-      </div>
-
-      <h1 class="text-xl font-bold tracking-tight text-white text-center mt-4">
+      <h1 class="text-xl font-bold tracking-tight">
         TGB Pensioners Health Card Finder
       </h1>
 
-      <p class="text-blue-100 text-[22px] mt-1 text-center">
+      <p class="text-blue-100 text-[22px] mt-1">
         Search by ID No
       </p>
 
     </header>
 
-    <!-- Status -->
+
+    <!-- Association Logo and Name -->
     <div
       id="status"
       class="bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm"
     >
-      Loading <strong>Members Master List.xlsx</strong>...
+
+      <div class="flex items-center gap-3">
+
+        <img
+          src="./logo.jpg"
+          alt="Association Logo"
+          class="w-20 h-20 object-contain shrink-0"
+        />
+
+        <div class="association-name">
+          Telangana Grameena Bank
+          <br>
+          Pensioners Association
+        </div>
+
+      </div>
+
     </div>
+
 
     <!-- Search Controls -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 space-y-3">
@@ -116,7 +111,8 @@
 
       </div>
 
-      <!-- ID Search -->
+
+      <!-- ID No Search -->
       <div>
 
         <label
@@ -137,6 +133,7 @@
 
       </div>
 
+
       <!-- Clear Button -->
       <div class="flex justify-end">
 
@@ -152,10 +149,12 @@
 
     </div>
 
+
     <!-- Results -->
     <div id="results" class="space-y-3"></div>
 
   </div>
+
 
   <script>
 
@@ -191,7 +190,7 @@
     }
 
 
-    // Extract Employee Number / ID No.
+    // Extract ID No and display as Emp No.
     function extractEmpNo(row) {
 
       const idNoKeys = [
@@ -217,6 +216,8 @@
 
       }
 
+
+      // Fallback if ID No is unavailable.
       const candidates = [
         "empno",
         "emp_no",
@@ -269,6 +270,7 @@
 
       }
 
+
       const staffNameKey = "nameofthestaff";
 
       for (const [k, v] of Object.entries(row)) {
@@ -291,7 +293,7 @@
     }
 
 
-    // Extract column values.
+    // Extract a value using possible Excel headings.
     function extractColumnValue(row, candidates) {
 
       for (const [k, v] of Object.entries(row)) {
@@ -314,7 +316,7 @@
     }
 
 
-    // Family Pensioner identification.
+    // Family Pensioner sheet identification.
     function isFamilyPensionerSheet(sheetName) {
 
       return sheetName === "TGB FP" ||
@@ -323,7 +325,7 @@
     }
 
 
-    // Format dates DD-MM-YYYY.
+    // Date format DD-MM-YYYY.
     function formatDateValue(value) {
 
       if (value === "" || value === null || value === undefined) {
@@ -422,7 +424,7 @@
     }
 
 
-    // Find matching PDF files.
+    // Find matching PDF filenames.
     function findMatchingPdfs(empNo) {
 
       if (!empNo) return [];
@@ -457,7 +459,7 @@
 
       try {
 
-        // Load PDF filenames.
+        // Load filenames.txt.
         try {
 
           const fnRes = await fetch(FILENAMES_FILE);
@@ -556,17 +558,34 @@
         });
 
 
-        // Association name replaces loaded records message.
+        // Restore association logo and name.
+        // This prevents JavaScript from replacing the logo.
         statusEl.className =
           "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
 
-        statusEl.innerHTML =
-          `<div style="font-size:22px; font-weight:800; color:#991b1b; text-align:center;">
-            Telangana Grameena Bank Pensioners Association
-          </div>`;
+        statusEl.innerHTML = `
+
+          <div class="flex items-center gap-3">
+
+            <img
+              src="./logo.jpg"
+              alt="Association Logo"
+              class="w-20 h-20 object-contain shrink-0"
+              onerror="this.style.display='none';"
+            />
+
+            <div class="text-[22px] font-extrabold text-red-800 leading-tight">
+              Telangana Grameena Bank
+              <br>
+              Pensioners Association
+            </div>
+
+          </div>
+
+        `;
 
 
-        // Keep Category empty on initial load.
+        // Category empty on initial load.
         sheetFilterEl.value = "";
 
         renderResults();
@@ -618,11 +637,7 @@
 
         const matchingCategory = allMatches[0].sheet;
 
-        if (sheetFilterEl.value !== matchingCategory) {
-
-          sheetFilterEl.value = matchingCategory;
-
-        }
+        sheetFilterEl.value = matchingCategory;
 
       }
 
@@ -721,7 +736,7 @@
 
             if (nk.includes("name")) return false;
 
-            // Remove ID No.
+            // Remove ID No field and value.
             if (
               [
                 "idno",
@@ -773,7 +788,7 @@
           .join("");
 
 
-        // Family Pensioner details.
+        // Family Pensioner additional fields.
         let familyPensionerHtml = "";
 
         if (isFamilyPensionerSheet(rec.sheet)) {
@@ -822,7 +837,7 @@
         }
 
 
-        // Category names.
+        // Friendly category names.
         const categoryNames = {
 
           "TGB FP": "TGB Family Pensioners",
@@ -903,7 +918,6 @@
 
       idSearchEl.value = "";
 
-      // Reset category to placeholder.
       sheetFilterEl.value = "";
 
       renderResults();
