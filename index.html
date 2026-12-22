@@ -37,16 +37,17 @@
     }
 
     .association-name {
-      font-size: 14px;
+      font-size: 18px;
       font-weight: 800;
       color: #991b1b;
       line-height: 1.35;
       text-align: left;
+      flex: 1;
     }
 
     .logo-container {
-      width: 100px;
-      height: 100px;
+      width: 85px;
+      height: 85px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -925,63 +926,4 @@
             </div>
 
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 bg-slate-50 rounded-xl p-2.5 mb-3">
-
-              ${familyPensionerHtml}
-
-              ${detailsHtml}
-
-            </div>
-
-
-            <div class="flex flex-wrap gap-2">
-              ${pdfButtons}
-            </div>
-
-          </div>
-
-        `;
-
-      }).join("");
-
-
-      if (matches.length > 50) {
-
-        resultsEl.innerHTML +=
-          `<div class="text-center text-xs text-slate-500 py-2">
-            Showing first 50 of ${matches.length} matches.
-            Narrow your search to see specific records.
-          </div>`;
-
-      }
-
-    }
-
-
-    // Event listeners.
-    idSearchEl.addEventListener("input", renderResults);
-
-    sheetFilterEl.addEventListener("change", renderResults);
-
-
-    // Clear button.
-    clearBtnEl.addEventListener("click", () => {
-
-      idSearchEl.value = "";
-
-      sheetFilterEl.value = "";
-
-      renderResults();
-
-      idSearchEl.focus();
-
-    });
-
-
-    // Load data.
-    loadData();
-
-  </script>
-
-</body>
-</html>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 bg-slate-50 rounded-xl
