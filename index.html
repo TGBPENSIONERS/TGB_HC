@@ -43,6 +43,32 @@
       line-height: 1.35;
       text-align: left;
     }
+
+    .logo-container {
+      width: 100px;
+      height: 100px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .logo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-fallback {
+      display: none;
+      font-size: 12px;
+      color: #991b1b;
+      text-align: center;
+      font-weight: bold;
+    }
   </style>
 </head>
 
@@ -72,11 +98,19 @@
 
       <div class="flex items-center gap-3">
 
-        <img
-          src="./logo.jpg"
-          alt="Association Logo"
-          class="w-20 h-20 object-contain shrink-0"
-        />
+        <div class="logo-container">
+
+          <img
+            src="./logo.jpg"
+            alt="Association Logo"
+            onerror="showLogoFallback(this)"
+          />
+
+          <div class="logo-fallback">
+            Logo unavailable
+          </div>
+
+        </div>
 
         <div class="association-name">
           Telangana Grameena Bank
@@ -170,6 +204,20 @@
     const idSearchEl = document.getElementById("idSearch");
     const clearBtnEl = document.getElementById("clearBtn");
     const resultsEl = document.getElementById("results");
+
+
+    // Display fallback if logo cannot be loaded.
+    function showLogoFallback(img) {
+
+      img.style.display = "none";
+
+      const fallback = img.nextElementSibling;
+
+      if (fallback) {
+        fallback.style.display = "block";
+      }
+
+    }
 
 
     // Normalize column headings.
@@ -559,7 +607,6 @@
 
 
         // Restore association logo and name.
-        // This prevents JavaScript from replacing the logo.
         statusEl.className =
           "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
 
@@ -567,14 +614,21 @@
 
           <div class="flex items-center gap-3">
 
-            <img
-              src="./logo.jpg"
-              alt="Association Logo"
-              class="w-20 h-20 object-contain shrink-0"
-              onerror="this.style.display='none';"
-            />
+            <div class="logo-container">
 
-            <div class="text-[22px] font-extrabold text-red-800 leading-tight">
+              <img
+                src="./logo.jpg"
+                alt="Association Logo"
+                onerror="showLogoFallback(this)"
+              />
+
+              <div class="logo-fallback">
+                Logo unavailable
+              </div>
+
+            </div>
+
+            <div class="association-name">
               Telangana Grameena Bank
               <br>
               Pensioners Association
@@ -736,7 +790,6 @@
 
             if (nk.includes("name")) return false;
 
-            // Remove ID No field and value.
             if (
               [
                 "idno",
@@ -855,12 +908,10 @@
 
               <div>
 
-                <!-- Employee Name -->
                 <div class="text-[22px] font-bold text-blue-800 leading-tight mb-1">
                   ${rec.name || "—"}
                 </div>
 
-                <!-- Employee Number -->
                 <div class="text-sm text-blue-800 font-semibold">
                   Emp No: ${rec.empNo || "—"}
                 </div>
