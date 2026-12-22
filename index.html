@@ -37,17 +37,17 @@
     }
 
     .association-name {
-      font-size: 21px;
+      font-size: 19px;
       font-weight: 800;
       color: #991b1b;
-      line-height: 1.20;
-      text-align: center;
+      line-height: 1.35;
+      text-align: left;
       flex: 1;
     }
 
     .logo-container {
-      width: 85px;
-      height: 85px;
+      width: 75px;
+      height: 75px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -90,7 +90,6 @@
 
     </header>
 
-
     <!-- Association Logo and Name -->
     <div
       id="status"
@@ -123,7 +122,6 @@
 
     </div>
 
-
     <!-- Search Controls -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 space-y-3">
 
@@ -146,7 +144,6 @@
 
       </div>
 
-
       <!-- ID No Search -->
       <div>
 
@@ -168,7 +165,6 @@
 
       </div>
 
-
       <!-- Clear Button -->
       <div class="flex justify-end">
 
@@ -184,12 +180,10 @@
 
     </div>
 
-
     <!-- Results -->
     <div id="results" class="space-y-3"></div>
 
   </div>
-
 
   <script>
 
@@ -206,10 +200,7 @@
     const clearBtnEl = document.getElementById("clearBtn");
     const resultsEl = document.getElementById("results");
 
-
-    // Display fallback if logo cannot be loaded.
     function showLogoFallback(img) {
-
       img.style.display = "none";
 
       const fallback = img.nextElementSibling;
@@ -217,29 +208,20 @@
       if (fallback) {
         fallback.style.display = "block";
       }
-
     }
 
-
-    // Normalize column headings.
     function normalizeKey(str) {
-
       return String(str || "")
         .toLowerCase()
         .replace(/[^a-z0-9]/g, "");
-
     }
-
 
     // Normalize ID for exact comparison.
     function normalizeID(value) {
-
       return String(value ?? "").trim().toLowerCase();
-
     }
 
-
-    // Extract ID No and display as Emp No.
+    // Extract ID No and display it as Emp No.
     function extractEmpNo(row) {
 
       const idNoKeys = [
@@ -251,20 +233,15 @@
       ];
 
       for (const [k, v] of Object.entries(row)) {
-
         const nk = normalizeKey(k);
 
         if (
           idNoKeys.some(c => nk === normalizeKey(c)) &&
           String(v).trim() !== ""
         ) {
-
           return String(v).trim();
-
         }
-
       }
-
 
       // Fallback if ID No is unavailable.
       const candidates = [
@@ -280,99 +257,73 @@
       ];
 
       for (const [k, v] of Object.entries(row)) {
-
         const nk = normalizeKey(k);
 
         if (
           candidates.some(c => nk === normalizeKey(c)) &&
           String(v).trim() !== ""
         ) {
-
           return String(v).trim();
-
         }
-
       }
 
       return "";
-
     }
 
-
-    // Extract Employee Name.
+    // Extract Employee Name from Excel.
     function extractName(row) {
 
       const deceasedNameKey = "nameofthestaffdeceased";
 
       for (const [k, v] of Object.entries(row)) {
-
         const nk = normalizeKey(k);
 
         if (
           nk === deceasedNameKey &&
           String(v).trim() !== ""
         ) {
-
           return String(v).trim();
-
         }
-
       }
-
 
       const staffNameKey = "nameofthestaff";
 
       for (const [k, v] of Object.entries(row)) {
-
         const nk = normalizeKey(k);
 
         if (
           nk === staffNameKey &&
           String(v).trim() !== ""
         ) {
-
           return String(v).trim();
-
         }
-
       }
 
       return "";
-
     }
 
-
-    // Extract a value using possible Excel headings.
+    // Extract a value using possible Excel column headings.
     function extractColumnValue(row, candidates) {
 
       for (const [k, v] of Object.entries(row)) {
-
         const nk = normalizeKey(k);
 
         if (
           candidates.some(c => nk === normalizeKey(c)) &&
           String(v).trim() !== ""
         ) {
-
           return String(v).trim();
-
         }
-
       }
 
       return "";
-
     }
-
 
     // Family Pensioner sheet identification.
     function isFamilyPensionerSheet(sheetName) {
-
       return sheetName === "TGB FP" ||
              sheetName === "eAPGVB FP";
-
     }
-
 
     // Date format DD-MM-YYYY.
     function formatDateValue(value) {
@@ -384,7 +335,6 @@
       let date;
 
       if (value instanceof Date) {
-
         date = value;
 
       } else if (
@@ -392,7 +342,6 @@
         value > 20000 &&
         value < 80000
       ) {
-
         date = new Date(
           Date.UTC(1899, 11, 30) +
           Math.round(value) * 86400000
@@ -429,13 +378,9 @@
             ));
 
           } else {
-
             date = new Date(textValue);
-
           }
-
         }
-
       }
 
       if (!date || Number.isNaN(date.getTime())) {
@@ -447,11 +392,8 @@
       const yyyy = date.getUTCFullYear();
 
       return `${dd}-${mm}-${yyyy}`;
-
     }
 
-
-    // Format displayed field values.
     function formatFieldValue(key, value) {
 
       const nk = normalizeKey(key);
@@ -461,19 +403,15 @@
         nk === "dob" ||
         nk.includes("dateofbirth")
       ) {
-
         return formatDateValue(value);
-
       }
 
       return value instanceof Date
         ? formatDateValue(value)
         : String(value);
-
     }
 
-
-    // Find matching PDF filenames.
+    // Find matching PDF filenames across all Excel sheets.
     function findMatchingPdfs(empNo) {
 
       if (!empNo) return [];
@@ -497,11 +435,43 @@
           .toLowerCase();
 
         return regex.test(base);
-
       });
-
     }
 
+    // Association header.
+    function displayAssociationHeader() {
+
+      statusEl.className =
+        "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
+
+      statusEl.innerHTML = `
+
+        <div class="flex items-center gap-3">
+
+          <div class="logo-container">
+
+            <img
+              src="./logo.jpg"
+              alt="Association Logo"
+              onerror="showLogoFallback(this)"
+            />
+
+            <div class="logo-fallback">
+              Logo unavailable
+            </div>
+
+          </div>
+
+          <div class="association-name">
+            Telangana Grameena Bank
+            <br>
+            Pensioners Association
+          </div>
+
+        </div>
+
+      `;
+    }
 
     // Load Excel and PDF filenames.
     async function loadData() {
@@ -521,25 +491,19 @@
               .split(/\r?\n/)
               .map(line => line.trim())
               .filter(line => line.toLowerCase().endsWith(".pdf"));
-
           }
 
         } catch (e) {
-
           console.warn("Could not load filenames.txt:", e);
-
         }
-
 
         // Load Excel workbook.
         const res = await fetch(EXCEL_FILE);
 
         if (!res.ok) {
-
           throw new Error(
             `Could not load "${EXCEL_FILE}". Make sure you open this page via a local server or web host.`
           );
-
         }
 
         const arrayBuffer = await res.arrayBuffer();
@@ -551,18 +515,13 @@
 
         allRecords = [];
 
-
-        // Category names.
+        // Friendly category names.
         const categoryNames = {
-
           "TGB FP": "TGB Family Pensioners",
           "eAPGVB FP": "eAPGVB Family Pensioners",
           "eAPGVB SP": "eAPGVB"
-
         };
 
-
-        // Populate categories.
         sheetFilterEl.innerHTML =
           `<option value="">Category</option>`;
 
@@ -584,7 +543,6 @@
 
           sheetFilterEl.appendChild(opt);
 
-
           rows.forEach((row, idx) => {
 
             const empNo = extractEmpNo(row);
@@ -593,54 +551,19 @@
             if (!empNo) return;
 
             allRecords.push({
-
               sheet: sheetName,
               empNo,
               name,
               row,
               rowNum: idx + 2
-
             });
 
           });
-
         });
 
+        displayAssociationHeader();
 
-        // Restore association logo and name.
-        statusEl.className =
-          "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
-
-        statusEl.innerHTML = `
-
-          <div class="flex items-center gap-3">
-
-            <div class="logo-container">
-
-              <img
-                src="./logo.jpg"
-                alt="Association Logo"
-                onerror="showLogoFallback(this)"
-              />
-
-              <div class="logo-fallback">
-                Logo unavailable
-              </div>
-
-            </div>
-
-            <div class="association-name">
-              Telangana Grameena Bank
-              <br>
-              Pensioners Association
-            </div>
-
-          </div>
-
-        `;
-
-
-        // Category empty on initial load.
+        // Category remains empty on initial load.
         sheetFilterEl.value = "";
 
         renderResults();
@@ -656,53 +579,44 @@
           Tip: Browsers block reading local Excel files directly with double-click.
           Use a local server or upload the folder to Netlify/GitHub Pages.
           </span>`;
-
       }
-
     }
 
-
-    // Display search results.
+    // Display search results using exact ID matching.
     function renderResults() {
 
       const idQuery = normalizeID(idSearchEl.value);
-
 
       // No search entered.
       if (!idQuery) {
 
         resultsEl.innerHTML =
           `<div class="text-center text-blue-900 text-[17px] font-extrabold py-8 px-4 bg-blue-100 rounded-2xl border-2 border-blue-300 shadow-md search-instruction">
-            Enter an ID No above to find health card
+          Enter an ID No above to find health card
           </div>`;
 
         return;
-
       }
 
-
-      // Search across all categories.
+      // Find matching records across all Excel sheets.
       const allMatches = allRecords.filter(rec =>
         normalizeID(rec.empNo) === idQuery
       );
 
-
-      // Automatically select matching category.
+      // Automatically select the relevant category.
       if (allMatches.length > 0) {
-
-        const matchingCategory = allMatches[0].sheet;
-
-        sheetFilterEl.value = matchingCategory;
-
+        sheetFilterEl.value = allMatches[0].sheet;
       }
 
-
-      // Display records from selected category.
       const selectedSheet = sheetFilterEl.value;
 
+      // Exact ID matching within the selected category.
       const matches = allRecords.filter(rec => {
 
-        if (!selectedSheet || rec.sheet !== selectedSheet) {
+        if (
+          selectedSheet !== "" &&
+          rec.sheet !== selectedSheet
+        ) {
           return false;
         }
 
@@ -711,21 +625,17 @@
         }
 
         return true;
-
       });
-
 
       if (matches.length === 0) {
 
         resultsEl.innerHTML =
           `<div class="text-center text-slate-500 text-sm py-8 bg-white rounded-2xl border border-slate-200">
-            No matching records found.
+          No matching records found.
           </div>`;
 
         return;
-
       }
-
 
       const shown = matches.slice(0, 50);
 
@@ -733,8 +643,8 @@
 
         const matchedPdfs = findMatchingPdfs(rec.empNo);
 
-
-        // No matching PDF.
+        // If ID No is not present in filenames.txt,
+        // display only the GMIS membership message.
         if (matchedPdfs.length === 0) {
 
           return `
@@ -744,11 +654,9 @@
               </div>
             </div>
           `;
-
         }
 
-
-        // PDF buttons.
+        // View and Download PDF options.
         const pdfButtons = matchedPdfs.map(fname => {
 
           const pdfUrl =
@@ -779,7 +687,6 @@
 
         }).join("");
 
-
         // Exclude ID No, S.No, Membership, name and mobile fields.
         const detailsHtml = Object.entries(rec.row)
 
@@ -791,6 +698,7 @@
 
             if (nk.includes("name")) return false;
 
+            // Exclude ID No from displayed details.
             if (
               [
                 "idno",
@@ -827,7 +735,6 @@
             }
 
             return true;
-
           })
 
           .slice(0, 6)
@@ -840,7 +747,6 @@
           )
 
           .join("");
-
 
         // Family Pensioner additional fields.
         let familyPensionerHtml = "";
@@ -887,19 +793,14 @@
             ` : ""}
 
           `;
-
         }
-
 
         // Friendly category names.
         const categoryNames = {
-
           "TGB FP": "TGB Family Pensioners",
           "eAPGVB FP": "eAPGVB Family Pensioners",
           "eAPGVB SP": "eAPGVB"
-
         };
-
 
         return `
 
@@ -909,21 +810,6 @@
 
               <div>
 
+                <!-- Employee Name -->
                 <div class="text-[22px] font-bold text-blue-800 leading-tight mb-1">
-                  ${rec.name || "—"}
-                </div>
-
-                <div class="text-sm text-blue-800 font-semibold">
-                  Emp No: ${rec.empNo || "—"}
-                </div>
-
-              </div>
-
-              <span class="shrink-0 text-xs font-semibold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">
-                ${categoryNames[rec.sheet] || rec.sheet}
-              </span>
-
-            </div>
-
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 bg-slate-50 rounded-xl
+                  ${rec.name
