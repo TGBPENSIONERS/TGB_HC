@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TGB Pensioners Health Card Finder</title>
-
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
@@ -32,54 +31,50 @@
       animation: gmisAttention 1.5s ease-in-out infinite;
     }
 
-    .search-instruction {
-      animation: gmisAttention 1.5s ease-in-out infinite;
-    }
-
-    .association-name {
-      font-size: 19px;
-      font-weight: 800;
-      color: #991b1b;
-      line-height: 1.35;
-      text-align: left;
-      flex: 1;
-    }
-
-    .logo-container {
-      width: 75px;
-      height: 75px;
-      flex-shrink: 0;
+    /* Association Logo and Name */
+    .association-header {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #ffffff;
-      border-radius: 10px;
-      overflow: hidden;
+      gap: 15px;
     }
 
-    .logo-container img {
-      width: 100%;
-      height: 100%;
+    .association-logo {
+      width: 85px;
+      height: 85px;
       object-fit: contain;
+      flex-shrink: 0;
     }
 
-    .logo-fallback {
-      display: none;
-      font-size: 12px;
+    .association-name {
+      font-size: 18px;
+      font-weight: 800;
       color: #991b1b;
-      text-align: center;
-      font-weight: bold;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    @media (max-width: 380px) {
+      .association-header {
+        gap: 10px;
+      }
+
+      .association-logo {
+        width: 75px;
+        height: 75px;
+      }
+
+      .association-name {
+        font-size: 16px;
+      }
     }
   </style>
 </head>
 
 <body class="bg-slate-100 text-slate-800 min-h-screen">
-
   <div class="max-w-xl mx-auto p-4 sm:p-6">
 
-    <!-- Application Header -->
     <header class="bg-blue-900 text-white rounded-2xl p-5 shadow-md mb-5 text-center">
-
       <h1 class="text-xl font-bold tracking-tight">
         TGB Pensioners Health Card Finder
       </h1>
@@ -87,70 +82,26 @@
       <p class="text-blue-100 text-[22px] mt-1">
         Search by ID No
       </p>
-
     </header>
 
-    <!-- Association Logo and Name -->
-    <div
-      id="status"
-      class="bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm"
-    >
-
-      <div class="flex items-center gap-3">
-
-        <div class="logo-container">
-
-          <img
-            src="./logo.jpg"
-            alt="Association Logo"
-            onerror="showLogoFallback(this)"
-          />
-
-          <div class="logo-fallback">
-            Logo unavailable
-          </div>
-
-        </div>
-
-        <div class="association-name">
-          Telangana Grameena Bank
-          <br>
-          Pensioners Association
-        </div>
-
-      </div>
-
+    <div id="status" class="bg-white border border-slate-200 rounded-xl p-3 mb-4 text-sm text-slate-600 shadow-sm">
+      Loading <strong>Members Master List.xlsx</strong>...
     </div>
 
-    <!-- Search Controls -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 space-y-3">
 
-      <!-- Category -->
       <div>
-
-        <label
-          for="sheetFilter"
-          class="block text-xs font-semibold text-slate-500 uppercase mb-1"
-        >
+        <label for="sheetFilter" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
           Category
         </label>
 
-        <select
-          id="sheetFilter"
-          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
-        >
-          <option value="">Category</option>
+        <select id="sheetFilter"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600">
         </select>
-
       </div>
 
-      <!-- ID No Search -->
       <div>
-
-        <label
-          for="idSearch"
-          class="block text-xs font-semibold text-slate-500 uppercase mb-1"
-        >
+        <label for="idSearch" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
           Search by ID No
         </label>
 
@@ -162,12 +113,9 @@
           placeholder="Enter ID No"
           class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
         />
-
       </div>
 
-      <!-- Clear Button -->
       <div class="flex justify-end">
-
         <button
           id="clearBtn"
           type="button"
@@ -175,18 +123,15 @@
         >
           Clear
         </button>
-
       </div>
 
     </div>
 
-    <!-- Results -->
     <div id="results" class="space-y-3"></div>
 
   </div>
 
   <script>
-
     const EXCEL_FILE = "Members Master List.xlsx";
     const FILENAMES_FILE = "filenames.txt";
     const PDF_FOLDER = "PDF";
@@ -200,28 +145,16 @@
     const clearBtnEl = document.getElementById("clearBtn");
     const resultsEl = document.getElementById("results");
 
-    function showLogoFallback(img) {
-      img.style.display = "none";
-
-      const fallback = img.nextElementSibling;
-
-      if (fallback) {
-        fallback.style.display = "block";
-      }
-    }
-
     function normalizeKey(str) {
       return String(str || "")
         .toLowerCase()
         .replace(/[^a-z0-9]/g, "");
     }
 
-    // Normalize ID for exact comparison.
     function normalizeID(value) {
       return String(value ?? "").trim().toLowerCase();
     }
 
-    // Extract ID No and display it as Emp No.
     function extractEmpNo(row) {
 
       const idNoKeys = [
@@ -243,7 +176,6 @@
         }
       }
 
-      // Fallback if ID No is unavailable.
       const candidates = [
         "empno",
         "emp_no",
@@ -270,7 +202,6 @@
       return "";
     }
 
-    // Extract Employee Name from Excel.
     function extractName(row) {
 
       const deceasedNameKey = "nameofthestaffdeceased";
@@ -302,7 +233,6 @@
       return "";
     }
 
-    // Extract a value using possible Excel column headings.
     function extractColumnValue(row, candidates) {
 
       for (const [k, v] of Object.entries(row)) {
@@ -319,13 +249,11 @@
       return "";
     }
 
-    // Family Pensioner sheet identification.
     function isFamilyPensionerSheet(sheetName) {
       return sheetName === "TGB FP" ||
              sheetName === "eAPGVB FP";
     }
 
-    // Date format DD-MM-YYYY.
     function formatDateValue(value) {
 
       if (value === "" || value === null || value === undefined) {
@@ -411,7 +339,6 @@
         : String(value);
     }
 
-    // Find matching PDF filenames across all Excel sheets.
     function findMatchingPdfs(empNo) {
 
       if (!empNo) return [];
@@ -438,47 +365,10 @@
       });
     }
 
-    // Association header.
-    function displayAssociationHeader() {
-
-      statusEl.className =
-        "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
-
-      statusEl.innerHTML = `
-
-        <div class="flex items-center gap-3">
-
-          <div class="logo-container">
-
-            <img
-              src="./logo.jpg"
-              alt="Association Logo"
-              onerror="showLogoFallback(this)"
-            />
-
-            <div class="logo-fallback">
-              Logo unavailable
-            </div>
-
-          </div>
-
-          <div class="association-name">
-            Telangana Grameena Bank
-            <br>
-            Pensioners Association
-          </div>
-
-        </div>
-
-      `;
-    }
-
-    // Load Excel and PDF filenames.
     async function loadData() {
 
       try {
 
-        // Load filenames.txt.
         try {
 
           const fnRes = await fetch(FILENAMES_FILE);
@@ -497,7 +387,6 @@
           console.warn("Could not load filenames.txt:", e);
         }
 
-        // Load Excel workbook.
         const res = await fetch(EXCEL_FILE);
 
         if (!res.ok) {
@@ -515,15 +404,7 @@
 
         allRecords = [];
 
-        // Friendly category names.
-        const categoryNames = {
-          "TGB FP": "TGB Family Pensioners",
-          "eAPGVB FP": "eAPGVB Family Pensioners",
-          "eAPGVB SP": "eAPGVB"
-        };
-
-        sheetFilterEl.innerHTML =
-          `<option value="">Category</option>`;
+        sheetFilterEl.innerHTML = "";
 
         workbook.SheetNames.forEach(sheetName => {
 
@@ -533,6 +414,12 @@
             defval: "",
             cellDates: true
           });
+
+          const categoryNames = {
+            "TGB FP": "TGB Family Pensioners",
+            "eAPGVB FP": "eAPGVB Family Pensioners",
+            "eAPGVB SP": "eAPGVB"
+          };
 
           const opt = document.createElement("option");
 
@@ -561,10 +448,29 @@
           });
         });
 
-        displayAssociationHeader();
+        // Association logo and name.
+        statusEl.className =
+          "bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm";
 
-        // Category remains empty on initial load.
-        sheetFilterEl.value = "";
+        statusEl.innerHTML = `
+
+          <div class="association-header">
+
+            <img
+              src="./logo.jpg"
+              alt="Association Logo"
+              class="association-logo"
+            />
+
+            <div class="association-name">
+              Telangana Grameena Bank
+              <br>
+              Pensioners Association
+            </div>
+
+          </div>
+
+        `;
 
         renderResults();
 
@@ -582,41 +488,40 @@
       }
     }
 
-    // Display search results using exact ID matching.
     function renderResults() {
 
       const idQuery = normalizeID(idSearchEl.value);
 
-      // No search entered.
       if (!idQuery) {
 
         resultsEl.innerHTML =
-          `<div class="text-center text-blue-900 text-[17px] font-extrabold py-8 px-4 bg-blue-100 rounded-2xl border-2 border-blue-300 shadow-md search-instruction">
-          Enter an ID No above to find health card
+          `<div class="text-center text-blue-900 text-[17px] font-extrabold py-8 px-4 bg-blue-100 rounded-2xl border-2 border-blue-300 shadow-md"
+            style="animation: gmisAttention 1.5s ease-in-out infinite;">
+            Enter an ID No above to find health card
           </div>`;
 
         return;
       }
 
-      // Find matching records across all Excel sheets.
+      // Search across all categories.
       const allMatches = allRecords.filter(rec =>
         normalizeID(rec.empNo) === idQuery
       );
 
-      // Automatically select the relevant category.
+      // Automatically select matching category.
       if (allMatches.length > 0) {
-        sheetFilterEl.value = allMatches[0].sheet;
+
+        const matchingCategory = allMatches[0].sheet;
+
+        if (sheetFilterEl.value !== matchingCategory) {
+          sheetFilterEl.value = matchingCategory;
+        }
       }
 
-      const selectedSheet = sheetFilterEl.value;
-
-      // Exact ID matching within the selected category.
+      // Display records from selected category.
       const matches = allRecords.filter(rec => {
 
-        if (
-          selectedSheet !== "" &&
-          rec.sheet !== selectedSheet
-        ) {
+        if (rec.sheet !== sheetFilterEl.value) {
           return false;
         }
 
@@ -625,6 +530,7 @@
         }
 
         return true;
+
       });
 
       if (matches.length === 0) {
@@ -643,10 +549,7 @@
 
         const matchedPdfs = findMatchingPdfs(rec.empNo);
 
-        // If ID No is not present in filenames.txt,
-        // display only the GMIS membership message.
         if (matchedPdfs.length === 0) {
-
           return `
             <div class="rounded-2xl p-4 shadow-sm border border-red-200">
               <div class="gmis-alert">
@@ -656,7 +559,6 @@
           `;
         }
 
-        // View and Download PDF options.
         const pdfButtons = matchedPdfs.map(fname => {
 
           const pdfUrl =
@@ -698,7 +600,7 @@
 
             if (nk.includes("name")) return false;
 
-            // Exclude ID No from displayed details.
+            // Remove ID No field and value.
             if (
               [
                 "idno",
@@ -795,7 +697,6 @@
           `;
         }
 
-        // Friendly category names.
         const categoryNames = {
           "TGB FP": "TGB Family Pensioners",
           "eAPGVB FP": "eAPGVB Family Pensioners",
@@ -810,6 +711,69 @@
 
               <div>
 
-                <!-- Employee Name -->
                 <div class="text-[22px] font-bold text-blue-800 leading-tight mb-1">
-                  ${rec.name
+                  ${rec.name || "—"}
+                </div>
+
+                <div class="text-sm text-blue-800 font-semibold">
+                  Emp No: ${rec.empNo || "—"}
+                </div>
+
+              </div>
+
+              <span class="shrink-0 text-xs font-semibold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">
+                ${categoryNames[rec.sheet] || rec.sheet}
+              </span>
+
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 bg-slate-50 rounded-xl p-2.5 mb-3">
+
+              ${familyPensionerHtml}
+
+              ${detailsHtml}
+
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${pdfButtons}
+            </div>
+
+          </div>
+
+        `;
+
+      }).join("");
+
+      if (matches.length > 50) {
+
+        resultsEl.innerHTML +=
+          `<div class="text-center text-xs text-slate-500 py-2">
+          Showing first 50 of ${matches.length} matches.
+          Narrow your search to see specific records.
+          </div>`;
+
+      }
+    }
+
+    // Event listeners.
+    idSearchEl.addEventListener("input", renderResults);
+
+    sheetFilterEl.addEventListener("change", renderResults);
+
+    clearBtnEl.addEventListener("click", () => {
+
+      idSearchEl.value = "";
+
+      sheetFilterEl.selectedIndex = 0;
+
+      renderResults();
+
+      idSearchEl.focus();
+    });
+
+    loadData();
+
+  </script>
+</body>
+</html>
