@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,7 +36,6 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen">
   <div class="max-w-xl mx-auto p-4 sm:p-6">
 
-    <!-- Header -->
     <header class="bg-blue-900 text-white rounded-2xl p-5 shadow-md mb-5 text-center">
       <h1 class="text-xl font-bold tracking-tight">
         TGB Pensioners Health Card Finder
@@ -48,27 +46,22 @@
       </p>
     </header>
 
-    <!-- Status Banner -->
     <div id="status" class="bg-white border border-slate-200 rounded-xl p-3 mb-4 text-sm text-slate-600 shadow-sm">
       Loading <strong>Members Master List.xlsx</strong>...
     </div>
 
-    <!-- Search Controls -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 space-y-3">
 
-      <!-- Category -->
       <div>
         <label for="sheetFilter" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
-          Sheet / Category
+          Category
         </label>
 
         <select id="sheetFilter"
           class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600">
-          <option value="ALL">All Sheets</option>
         </select>
       </div>
 
-      <!-- ID No Search -->
       <div>
         <label for="idSearch" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
           Search by ID No
@@ -84,7 +77,6 @@
         />
       </div>
 
-      <!-- Clear Button -->
       <div class="flex justify-end">
         <button
           id="clearBtn"
@@ -97,7 +89,6 @@
 
     </div>
 
-    <!-- Results -->
     <div id="results" class="space-y-3"></div>
 
   </div>
@@ -122,12 +113,10 @@
         .replace(/[^a-z0-9]/g, "");
     }
 
-    // Normalize ID for exact comparison.
     function normalizeID(value) {
       return String(value ?? "").trim().toLowerCase();
     }
 
-    // Extract ID No and display it as Emp No.
     function extractEmpNo(row) {
 
       const idNoKeys = [
@@ -149,7 +138,6 @@
         }
       }
 
-      // Fallback if ID No is unavailable.
       const candidates = [
         "empno",
         "emp_no",
@@ -176,9 +164,6 @@
       return "";
     }
 
-    // Extract Employee Name from Excel.
-    // First preference: Name of the Staff (Deceased).
-    // Second preference: Name of the staff.
     function extractName(row) {
 
       const deceasedNameKey = "nameofthestaffdeceased";
@@ -210,7 +195,6 @@
       return "";
     }
 
-    // Extract a value using possible Excel column headings.
     function extractColumnValue(row, candidates) {
 
       for (const [k, v] of Object.entries(row)) {
@@ -227,13 +211,11 @@
       return "";
     }
 
-    // Family Pensioner sheet identification.
     function isFamilyPensionerSheet(sheetName) {
       return sheetName === "TGB FP" ||
              sheetName === "eAPGVB FP";
     }
 
-    // Date format DD-MM-YYYY.
     function formatDateValue(value) {
 
       if (value === "" || value === null || value === undefined) {
@@ -319,8 +301,6 @@
         : String(value);
     }
 
-    // Find matching PDF filenames across all Excel sheets.
-    // Supports additional text before or after the employee number.
     function findMatchingPdfs(empNo) {
 
       if (!empNo) return [];
@@ -347,12 +327,10 @@
       });
     }
 
-    // Load Excel and PDF filenames.
     async function loadData() {
 
       try {
 
-        // Load filenames.txt.
         try {
 
           const fnRes = await fetch(FILENAMES_FILE);
@@ -371,7 +349,6 @@
           console.warn("Could not load filenames.txt:", e);
         }
 
-        // Load Excel workbook.
         const res = await fetch(EXCEL_FILE);
 
         if (!res.ok) {
@@ -389,8 +366,8 @@
 
         allRecords = [];
 
-        sheetFilterEl.innerHTML =
-          `<option value="ALL">All Sheets (${workbook.SheetNames.length})</option>`;
+        // CATEGORY DROPDOWN: All categories, without All Sheets.
+        sheetFilterEl.innerHTML = "";
 
         workbook.SheetNames.forEach(sheetName => {
 
@@ -401,7 +378,6 @@
             cellDates: true
           });
 
-          // Friendly category names.
           const categoryNames = {
             "TGB FP": "TGB Family Pensioners",
             "eAPGVB FP": "eAPGVB Family Pensioners",
@@ -457,13 +433,11 @@
       }
     }
 
-    // Display search results using exact ID matching.
     function renderResults() {
 
       const idQuery = normalizeID(idSearchEl.value);
       const selectedSheet = sheetFilterEl.value;
 
-      // No search entered.
       if (!idQuery) {
 
         resultsEl.innerHTML =
@@ -474,13 +448,25 @@
         return;
       }
 
-      // Exact ID No matching.
+      // First search across ALL categories using ID No.
+      const allMatches = allRecords.filter(rec =>
+        normalizeID(rec.empNo) === idQuery
+      );
+
+      // Automatically select the matching category.
+      if (allMatches.length > 0) {
+
+        const matchingCategory = allMatches[0].sheet;
+
+        if (sheetFilterEl.value !== matchingCategory) {
+          sheetFilterEl.value = matchingCategory;
+        }
+      }
+
+      // Display records belonging to the selected category.
       const matches = allRecords.filter(rec => {
 
-        if (
-          selectedSheet !== "ALL" &&
-          rec.sheet !== selectedSheet
-        ) {
+        if (rec.sheet !== sheetFilterEl.value) {
           return false;
         }
 
@@ -508,8 +494,6 @@
 
         const matchedPdfs = findMatchingPdfs(rec.empNo);
 
-        // If ID No is not present in filenames.txt,
-        // display only the GMIS membership message.
         if (matchedPdfs.length === 0) {
           return `
             <div class="rounded-2xl p-4 shadow-sm border border-red-200">
@@ -520,7 +504,6 @@
           `;
         }
 
-        // View and Download PDF options.
         const pdfButtons = matchedPdfs.map(fname => {
 
           const pdfUrl =
@@ -551,7 +534,7 @@
 
         }).join("");
 
-        // Exclude S.No, Membership, name and mobile fields.
+        // Exclude ID No, S.No, Membership, name and mobile fields.
         const detailsHtml = Object.entries(rec.row)
 
           .filter(([key, val]) => {
@@ -561,6 +544,16 @@
             if (String(val).trim() === "") return false;
 
             if (nk.includes("name")) return false;
+
+            // Remove ID No field and value.
+            if (
+              [
+                "idno",
+                "idnumber"
+              ].includes(nk)
+            ) {
+              return false;
+            }
 
             if (
               [
@@ -602,7 +595,6 @@
 
           .join("");
 
-        // Family Pensioner additional fields.
         let familyPensionerHtml = "";
 
         if (isFamilyPensionerSheet(rec.sheet)) {
@@ -649,7 +641,6 @@
           `;
         }
 
-        // Friendly category names.
         const categoryNames = {
           "TGB FP": "TGB Family Pensioners",
           "eAPGVB FP": "eAPGVB Family Pensioners",
@@ -664,12 +655,10 @@
 
               <div>
 
-                <!-- Employee Name -->
                 <div class="text-[22px] font-bold text-blue-800 leading-tight mb-1">
                   ${rec.name || "—"}
                 </div>
 
-                <!-- Emp No -->
                 <div class="text-sm text-blue-800 font-semibold">
                   Emp No: ${rec.empNo || "—"}
                 </div>
@@ -719,7 +708,9 @@
     clearBtnEl.addEventListener("click", () => {
 
       idSearchEl.value = "";
-      sheetFilterEl.value = "ALL";
+
+      // Select the first available category.
+      sheetFilterEl.selectedIndex = 0;
 
       renderResults();
 
