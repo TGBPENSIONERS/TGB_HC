@@ -38,6 +38,58 @@
       animation: gmisAttention 1.5s ease-in-out infinite;
     }
 
+    /* Installation progress bar */
+    .install-progress-container {
+      display: none;
+      margin-top: 15px;
+      background: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 18px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .install-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      border-radius: 12px;
+      transition: width 0.4s ease;
+    }
+
+    .install-percentage {
+      display: none;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #166534;
+      margin-top: 8px;
+    }
+
+    /* Installed success message */
+    @keyframes installedAttention {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(22, 163, 74, 0.2);
+      }
+      50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 16px rgba(22, 163, 74, 0.5);
+      }
+    }
+
+    .installed-alert {
+      background: linear-gradient(135deg, #15803d, #166534);
+      color: white;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 18px 12px;
+      border-radius: 14px;
+      text-align: center;
+      border: 2px solid #86efac;
+      animation: installedAttention 1.5s ease-in-out infinite;
+    }
+
     /* Association Logo and Name */
     .association-header {
       display: flex;
@@ -84,6 +136,7 @@
 
     <!-- TGB APP INSTALLATION BUTTON -->
     <section id="installBox" class="mb-5">
+
       <button
         id="installBtn"
         type="button"
@@ -95,6 +148,14 @@
       <p id="installMessage" class="text-center text-xs text-slate-600 mt-2">
         Install the TGB Pensioners Health Card Finder App to continue.
       </p>
+
+      <!-- Installation percentage progress -->
+      <div id="installProgressContainer" class="install-progress-container">
+        <div id="installProgressBar" class="install-progress-bar"></div>
+      </div>
+
+      <p id="installPercentage" class="install-percentage">0%</p>
+
     </section>
 
     <!-- COMPLETE APP CONTENT: VISIBLE ONLY IN INSTALLED APP -->
@@ -813,11 +874,22 @@
   <!-- PWA INSTALLATION AND SERVICE WORKER -->
   <script>
     let deferredInstallPrompt = null;
+    let installProgressTimer = null;
+    let currentInstallProgress = 0;
 
     const installButton = document.getElementById("installBtn");
     const installMessage = document.getElementById("installMessage");
     const installBox = document.getElementById("installBox");
     const appContent = document.getElementById("appContent");
+
+    const installProgressContainer =
+      document.getElementById("installProgressContainer");
+
+    const installProgressBar =
+      document.getElementById("installProgressBar");
+
+    const installPercentage =
+      document.getElementById("installPercentage");
 
     function isTGBAppInstalled() {
       return window.matchMedia("(display-mode: standalone)").matches ||
@@ -837,6 +909,61 @@
     }
 
     checkAppInstallation();
+
+    // Update installation progress display.
+    function updateInstallProgress(value) {
+
+      currentInstallProgress = value;
+
+      installProgressContainer.style.display = "block";
+      installPercentage.style.display = "block";
+
+      installProgressBar.style.width = value + "%";
+      installPercentage.textContent = value + "%";
+    }
+
+    // Start simulated progress while browser completes installation.
+    function startInstallProgress() {
+
+      clearInterval(installProgressTimer);
+
+      currentInstallProgress = 5;
+      updateInstallProgress(currentInstallProgress);
+
+      installProgressTimer = setInterval(() => {
+
+        if (currentInstallProgress < 90) {
+
+          currentInstallProgress += Math.floor(Math.random() * 8) + 3;
+
+          if (currentInstallProgress > 90) {
+            currentInstallProgress = 90;
+          }
+
+          updateInstallProgress(currentInstallProgress);
+        }
+
+      }, 450);
+    }
+
+    // Stop progress animation and show successful installation.
+    function finishInstallProgress() {
+
+      clearInterval(installProgressTimer);
+
+      updateInstallProgress(100);
+
+      installMessage.innerHTML = `
+        <div class="installed-alert mt-4">
+          ✓ APP INSTALLED
+        </div>
+        <p class="text-center text-sm text-green-800 font-semibold mt-3">
+          Please open the TGB app from your mobile home screen.
+        </p>
+      `;
+
+      installButton.style.display = "none";
+    }
 
     // Receive the browser installation prompt.
     window.addEventListener("beforeinstallprompt", (event) => {
@@ -865,31 +992,68 @@
         return;
       }
 
-      deferredInstallPrompt.prompt();
-
-      const result = await deferredInstallPrompt.userChoice;
+      const installPrompt = deferredInstallPrompt;
 
       deferredInstallPrompt = null;
 
-      if (result && result.outcome === "accepted") {
+      // Show installation percentage.
+      installMessage.textContent =
+        "Installing TGB Pensioners Health Card Finder App...";
+
+      installButton.disabled = true;
+      installButton.style.opacity = "0.7";
+
+      startInstallProgress();
+
+      try {
+
+        await installPrompt.prompt();
+
+        const result = await installPrompt.userChoice;
+
+        if (result && result.outcome === "accepted") {
+
+          installMessage.textContent =
+            "Installation accepted. Completing installation...";
+
+          // Keep progress moving up to 90% until browser confirms.
+          // The appinstalled event will show 100%.
+          
+        } else {
+
+          clearInterval(installProgressTimer);
+
+          installProgressContainer.style.display = "none";
+          installPercentage.style.display = "none";
+
+          installMessage.textContent =
+            "Installation cancelled. You can try again.";
+
+          installButton.disabled = false;
+          installButton.style.opacity = "1";
+        }
+
+      } catch (error) {
+
+        clearInterval(installProgressTimer);
+
+        installProgressContainer.style.display = "none";
+        installPercentage.style.display = "none";
 
         installMessage.textContent =
-          "Installation accepted. Please open the TGB app from your mobile home screen.";
+          "Installation could not be completed. Please try again.";
 
-      } else {
+        installButton.disabled = false;
+        installButton.style.opacity = "1";
 
-        installMessage.textContent =
-          "Installation cancelled. You can try again.";
+        console.error("Installation error:", error);
       }
     });
 
-    // Handle successful installation without leaving a blank browser page.
+    // Handle successful installation.
     window.addEventListener("appinstalled", () => {
 
-      installMessage.textContent =
-        "App installed successfully. Please open it from your mobile home screen.";
-
-      installButton.style.display = "none";
+      finishInstallProgress();
 
       deferredInstallPrompt = null;
     });
