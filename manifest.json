@@ -1,0 +1,26 @@
+{
+  "id": "/TGB_HC/",
+  "name": "TGB Pensioners Health Card Finder",
+  "short_name": "TGB Health Card",
+  "description": "Find and view TGB pensioners health cards.",
+  "start_url": "/TGB_HC/",
+  "scope": "/TGB_HC/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#123b65",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
