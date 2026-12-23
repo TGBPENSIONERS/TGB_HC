@@ -79,17 +79,8 @@
 </head>
 
 <body class="bg-slate-100 text-slate-800 min-h-screen">
+
   <div class="max-w-xl mx-auto p-4 sm:p-6">
-
-    <header class="bg-blue-900 text-white rounded-2xl p-5 shadow-md mb-5 text-center">
-      <h1 class="text-xl font-bold tracking-tight">
-        TGB Pensioners Health Card Finder
-      </h1>
-
-      <p class="text-blue-100 text-[22px] mt-1">
-        Search by ID No
-      </p>
-    </header>
 
     <!-- TGB APP INSTALLATION BUTTON -->
     <section id="installBox" class="mb-5">
@@ -98,59 +89,75 @@
         type="button"
         class="w-full bg-green-700 hover:bg-green-800 text-white font-bold text-lg py-4 px-4 rounded-xl shadow-md"
       >
-        📲 INSTALL TGB APP
+        📲 INSTALL TGB PENSIONERS HEALTH CARD FINDER APP
       </button>
 
       <p id="installMessage" class="text-center text-xs text-slate-600 mt-2">
-        Install once to open the Health Card Finder from your mobile home screen.
+        Install the TGB Pensioners Health Card Finder App to continue.
       </p>
     </section>
 
-    <div id="status" class="bg-white border border-slate-200 rounded-xl p-3 mb-4 text-sm text-slate-600 shadow-sm">
-      Loading <strong>Members Master List.xlsx</strong>...
-    </div>
+    <!-- COMPLETE APP CONTENT: SHOWN ONLY IN INSTALLED APP -->
+    <div id="appContent" style="display:none;">
 
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 space-y-3">
+      <header class="bg-blue-900 text-white rounded-2xl p-5 shadow-md mb-5 text-center">
+        <h1 class="text-xl font-bold tracking-tight">
+          TGB Pensioners Health Card Finder
+        </h1>
 
-      <div>
-        <label for="sheetFilter" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
-          Category
-        </label>
-
-        <select id="sheetFilter"
-          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600">
-          <option value="" selected disabled>Category</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="idSearch" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
+        <p class="text-blue-100 text-[22px] mt-1">
           Search by ID No
-        </label>
+        </p>
+      </header>
 
-        <input
-          id="idSearch"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="Enter ID No"
-          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
-        />
+      <div id="status" class="bg-white border border-slate-200 rounded-xl p-3 mb-4 text-sm text-slate-600 shadow-sm">
+        Loading <strong>Members Master List.xlsx</strong>...
       </div>
 
-      <div class="flex justify-end">
-        <button
-          id="clearBtn"
-          type="button"
-          class="px-5 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-300"
-        >
-          Clear
-        </button>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 space-y-3">
+
+        <div>
+          <label for="sheetFilter" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
+            Category
+          </label>
+
+          <select id="sheetFilter"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="" selected disabled>Category</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="idSearch" class="block text-xs font-semibold text-slate-500 uppercase mb-1">
+            Search by ID No
+          </label>
+
+          <input
+            id="idSearch"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Enter ID No"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
+          />
+        </div>
+
+        <div class="flex justify-end">
+          <button
+            id="clearBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-300"
+          >
+            Clear
+          </button>
+        </div>
+
       </div>
+
+      <div id="results" class="space-y-3"></div>
 
     </div>
-
-    <div id="results" class="space-y-3"></div>
+    <!-- END OF APP CONTENT -->
 
   </div>
 
@@ -668,7 +675,7 @@
           .slice(0, 6)
 
           .map(([k, v]) =>
-            `<div class="text-xs text-slate-600">
+            `<div class="text-sm text-slate-600">
               <span class="font-semibold text-slate-700">${k}:</span>
               ${formatFieldValue(k, v)}
             </div>`
@@ -703,7 +710,7 @@
           familyPensionerHtml = `
 
             ${legalHeirSno ? `
-              <div class="text-xs text-slate-600">
+              <div class="text-sm text-slate-600">
                 <span class="font-semibold text-slate-700">
                   Legal Heir S.No:
                 </span>
@@ -741,13 +748,13 @@
                   ${rec.name || "—"}
                 </div>
 
-                <div class="text-sm text-blue-800 font-semibold">
+                <div class="text-base text-blue-800 font-semibold">
                   Emp No: ${rec.empNo || "—"}
                 </div>
 
               </div>
 
-              <span class="shrink-0 text-xs font-semibold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">
+              <span class="shrink-0 text-sm font-semibold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">
                 ${categoryNames[rec.sheet] || rec.sheet}
               </span>
 
@@ -810,35 +817,51 @@
     const installButton = document.getElementById("installBtn");
     const installMessage = document.getElementById("installMessage");
     const installBox = document.getElementById("installBox");
+    const appContent = document.getElementById("appContent");
 
     function isTGBAppInstalled() {
       return window.matchMedia("(display-mode: standalone)").matches ||
              window.navigator.standalone === true;
     }
 
-    if (isTGBAppInstalled()) {
-      installBox.style.display = "none";
+    // Show the app only when opened as an installed app.
+    function checkAppInstallation() {
+
+      if (isTGBAppInstalled()) {
+        appContent.style.display = "block";
+        installBox.style.display = "none";
+      } else {
+        appContent.style.display = "none";
+        installBox.style.display = "block";
+      }
     }
 
-    // Chrome fires this event when the app is eligible for installation.
+    checkAppInstallation();
+
+    // Chrome installation prompt.
     window.addEventListener("beforeinstallprompt", (event) => {
+
       event.preventDefault();
+
       deferredInstallPrompt = event;
-      installButton.disabled = false;
+
       installMessage.textContent =
-        "Tap the green button to install the TGB app.";
+        "Tap the button above to install the TGB Pensioners Health Card Finder App.";
     });
 
+    // Installation button.
     installButton.addEventListener("click", async () => {
 
       if (isTGBAppInstalled()) {
-        installBox.style.display = "none";
+        checkAppInstallation();
         return;
       }
 
       if (!deferredInstallPrompt) {
+
         installMessage.textContent =
-          "If the install window does not appear, open Chrome menu (⋮) and choose 'Install app' or 'Add to Home screen'.";
+          "If installation does not start, open Chrome menu (⋮) and select 'Install app' or 'Add to Home screen'.";
+
         return;
       }
 
@@ -849,26 +872,34 @@
       deferredInstallPrompt = null;
 
       if (result && result.outcome === "accepted") {
+
         installMessage.textContent =
-          "TGB app installation accepted. Please wait for the app icon.";
+          "Installation accepted. Please open the TGB app from your mobile home screen.";
+
       } else {
+
         installMessage.textContent =
-          "Installation was cancelled. Tap INSTALL TGB APP to try again when available.";
+          "Installation cancelled. You can try again.";
       }
     });
 
     window.addEventListener("appinstalled", () => {
+
       installBox.style.display = "none";
+
       deferredInstallPrompt = null;
     });
 
-    // Register the service worker required for PWA installation.
+    // Register service worker required for PWA.
     if ("serviceWorker" in navigator) {
+
       window.addEventListener("load", () => {
+
         navigator.serviceWorker.register("./service-worker.js")
           .catch((error) => {
             console.error("Service worker registration failed:", error);
           });
+
       });
     }
   </script>
