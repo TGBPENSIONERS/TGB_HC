@@ -97,7 +97,7 @@
       </p>
     </section>
 
-    <!-- COMPLETE APP CONTENT: SHOWN ONLY IN INSTALLED APP -->
+    <!-- COMPLETE APP CONTENT: VISIBLE ONLY IN INSTALLED APP -->
     <div id="appContent" style="display:none;">
 
       <header class="bg-blue-900 text-white rounded-2xl p-5 shadow-md mb-5 text-center">
@@ -710,7 +710,7 @@
           familyPensionerHtml = `
 
             ${legalHeirSno ? `
-              <div class="text-sm text-slate-600">
+              <div class="text-xs text-slate-600">
                 <span class="font-semibold text-slate-700">
                   Legal Heir S.No:
                 </span>
@@ -824,7 +824,7 @@
              window.navigator.standalone === true;
     }
 
-    // Show the app only when opened as an installed app.
+    // Show the complete app only in installed standalone mode.
     function checkAppInstallation() {
 
       if (isTGBAppInstalled()) {
@@ -838,7 +838,7 @@
 
     checkAppInstallation();
 
-    // Chrome installation prompt.
+    // Receive the browser installation prompt.
     window.addEventListener("beforeinstallprompt", (event) => {
 
       event.preventDefault();
@@ -883,14 +883,18 @@
       }
     });
 
+    // Handle successful installation without leaving a blank browser page.
     window.addEventListener("appinstalled", () => {
 
-      installBox.style.display = "none";
+      installMessage.textContent =
+        "App installed successfully. Please open it from your mobile home screen.";
+
+      installButton.style.display = "none";
 
       deferredInstallPrompt = null;
     });
 
-    // Register service worker required for PWA.
+    // Register service worker.
     if ("serviceWorker" in navigator) {
 
       window.addEventListener("load", () => {
