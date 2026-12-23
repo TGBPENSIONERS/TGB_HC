@@ -1,15 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TGB Pensioners Health Card Finder</title>
   <meta name="theme-color" content="#123b65" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="TGB Health Card" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>TGB Pensioners Health Card Finder</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
@@ -89,6 +90,21 @@
         Search by ID No
       </p>
     </header>
+
+    <!-- TGB APP INSTALLATION BUTTON -->
+    <section id="installBox" class="mb-5">
+      <button
+        id="installBtn"
+        type="button"
+        class="w-full bg-green-700 hover:bg-green-800 text-white font-bold text-lg py-4 px-4 rounded-xl shadow-md"
+      >
+        📲 INSTALL TGB APP
+      </button>
+
+      <p id="installMessage" class="text-center text-xs text-slate-600 mt-2">
+        Install once to open the Health Card Finder from your mobile home screen.
+      </p>
+    </section>
 
     <div id="status" class="bg-white border border-slate-200 rounded-xl p-3 mb-4 text-sm text-slate-600 shadow-sm">
       Loading <strong>Members Master List.xlsx</strong>...
@@ -787,13 +803,75 @@
 
   </script>
 
+  <!-- PWA INSTALLATION AND SERVICE WORKER -->
   <script>
+    let deferredInstallPrompt = null;
+
+    const installButton = document.getElementById("installBtn");
+    const installMessage = document.getElementById("installMessage");
+    const installBox = document.getElementById("installBox");
+
+    function isTGBAppInstalled() {
+      return window.matchMedia("(display-mode: standalone)").matches ||
+             window.navigator.standalone === true;
+    }
+
+    if (isTGBAppInstalled()) {
+      installBox.style.display = "none";
+    }
+
+    // Chrome fires this event when the app is eligible for installation.
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installButton.disabled = false;
+      installMessage.textContent =
+        "Tap the green button to install the TGB app.";
+    });
+
+    installButton.addEventListener("click", async () => {
+
+      if (isTGBAppInstalled()) {
+        installBox.style.display = "none";
+        return;
+      }
+
+      if (!deferredInstallPrompt) {
+        installMessage.textContent =
+          "If the install window does not appear, open Chrome menu (⋮) and choose 'Install app' or 'Add to Home screen'.";
+        return;
+      }
+
+      deferredInstallPrompt.prompt();
+
+      const result = await deferredInstallPrompt.userChoice;
+
+      deferredInstallPrompt = null;
+
+      if (result && result.outcome === "accepted") {
+        installMessage.textContent =
+          "TGB app installation accepted. Please wait for the app icon.";
+      } else {
+        installMessage.textContent =
+          "Installation was cancelled. Tap INSTALL TGB APP to try again when available.";
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBox.style.display = "none";
+      deferredInstallPrompt = null;
+    });
+
+    // Register the service worker required for PWA installation.
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => console.error("Service worker registration failed:", error));
+          .catch((error) => {
+            console.error("Service worker registration failed:", error);
+          });
       });
     }
   </script>
+
 </body>
 </html>
