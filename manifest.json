@@ -1,7 +1,7 @@
 {
   "id": "/TGB_HC/",
   "name": "TGB Pensioners Health Card Finder",
-  "short_name": "TGB Health Card",
+  "short_name": "TGB Pensioners HC",
   "description": "Find and view TGB pensioners health cards.",
   "start_url": "/TGB_HC/",
   "scope": "/TGB_HC/",
